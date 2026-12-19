@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>E-Calendar BPJS Ketenagakerjaan 2027</title>
+  <meta name="description" content="E-Calendar 2027 BPJS Ketenagakerjaan">
+  <meta name="theme-color" content="#0a6fc2">
+  <link rel="icon" href="media/logo.png">
+  <link rel="preload" href="fonts/Satoshi-Bold.otf" as="font" type="font/otf" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#beranda" aria-label="Beranda BPJS Ketenagakerjaan">
+        <img src="media/logo.png" alt="BPJS Ketenagakerjaan" width="160" height="37">
+      </a>
+
+      <div class="header-controls">
+        <a class="icon-btn" href="#beranda" aria-label="Beranda">
+          <img src="media/icon-home.png" alt="" width="32" height="29">
+        </a>
+        <button class="icon-btn" id="sound-toggle" type="button" aria-pressed="false" aria-label="Nyalakan suara">
+          <img src="media/icon-sound-off.png" alt="" width="32" height="29">
+        </button>
+      </div>
+
+      <nav class="tabs" aria-label="Periode kalender">
+        <!-- filled by js/main.js from CONFIG.periods -->
+      </nav>
+    </div>
+  </header>
+
+  <main id="app" tabindex="-1">
+    <!-- view rendered by js/main.js -->
+  </main>
+
+  <dialog id="viewer" class="viewer" aria-label="Gambar ukuran penuh">
+    <div class="viewer-scroll">
+      <div class="viewer-stage"><img class="viewer-img" alt=""></div>
+    </div>
+    <div class="viewer-bar">
+      <button class="viewer-btn viewer-zoom" type="button" aria-pressed="false" aria-label="Perbesar gambar">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5 21 21M7.5 10.5h6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path class="zoom-plus" d="M10.5 7.5v6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+      </button>
+      <button class="viewer-btn viewer-close" type="button" aria-label="Tutup">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </dialog>
+
+  <footer class="site-footer">
+    <div class="contact">
+      <img src="media/contact.jpg" alt="Kanal resmi BPJS Ketenagakerjaan: Facebook BPJS Ketenagakerjaan, Instagram bpjs.ketenagakerjaan, YouTube BPJS Ketenagakerjaan, X @BPJSTKinfo, www.bpjsketenagakerjaan.go.id" width="2400" height="267">
+      <!-- hotspots over the links drawn in the image; filled by js/main.js -->
+    </div>
+    <!-- small screens: the same items, wrapping; filled by js/main.js -->
+    <ul class="contact-mobile" aria-label="Kanal resmi BPJS Ketenagakerjaan"></ul>
+  </footer>
+
+  <script src="js/config.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
