@@ -297,17 +297,22 @@
       return;
     }
     // Play the animation each time it scrolls into view; it stops on its last frame.
+    // Watch the video's box, not the video: on phones the video is cropped
+    // (.crop), so most of the element is never on screen.
     observer = new IntersectionObserver(function (entries) {
       entries.forEach(function (e) {
-        var v = e.target;
-        if (e.isIntersecting) {
-          if (v.ended || v.currentTime === 0) { v.currentTime = 0; v.play().catch(function () {}); }
-        } else if (!v.paused) {
+        var v = e.target.querySelector("video");
+        if (e.isIntersecting && e.intersectionRatio >= 0.5) {
+          // Half visible: resume, or replay from the start if it already finished.
+          if (v.ended) v.currentTime = 0;
+          if (v.paused) v.play().catch(function () {});
+        } else if (!e.isIntersecting && !v.paused) {
+          // Fully off screen: pause where it is.
           v.pause();
         }
       });
-    }, { threshold: 0.5 });
-    vids.forEach(function (v) { observer.observe(v); });
+    }, { threshold: [0, 0.5] });
+    vids.forEach(function (v) { observer.observe(v.parentElement); });
   }
 
   function route() {
