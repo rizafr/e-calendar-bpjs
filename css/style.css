@@ -14,6 +14,15 @@
   --radius: clamp(14px, 2.4vw, 28px);
   --max: 1120px;
   --header-h: 72px;
+
+  /* motion: decelerate in, accelerate out; exits ~60% of enters */
+  --ease-out: cubic-bezier(.22, 1, .36, 1);
+  --ease-in: cubic-bezier(.55, 0, 1, .45);
+  --dur-press: 120ms;
+  --dur-exit: 180ms;
+  --dur-enter: 320ms;
+  --dur-reveal: 560ms;
+  --stagger: 40ms;
 }
 
 * { box-sizing: border-box; }
@@ -61,15 +70,17 @@ main:focus { outline: none; }
   transition: background-color .15s ease, transform .15s ease;
 }
 .icon-btn img { width: 28px; height: auto; }
-.icon-btn:hover { background: #eef5fb; }
+@media (hover: hover) { .icon-btn:hover { background: #eef5fb; } }
 .icon-btn:active { transform: scale(.94); }
 
 .tabs { display: flex; gap: 8px; margin-left: auto; }
 .tab { position: relative; display: block; width: clamp(76px, 7.6vw, 88px); flex: none; border-radius: 6px; }
 .tab img { width: 100%; height: auto; }
 .tab .tab-active { position: absolute; inset: 0; opacity: 0; transition: opacity .15s ease; }
-.tab:hover .tab-active, .tab.is-active .tab-active { opacity: 1; }
-.tab:active { transform: translateY(1px); }
+.tab.is-active .tab-active { opacity: 1; }
+@media (hover: hover) { .tab:hover .tab-active { opacity: 1; } }
+.tab { transition: transform var(--dur-press) var(--ease-out); }
+.tab:active { transform: scale(.96); }
 
 @media (max-width: 900px) {
   .header-inner { flex-wrap: wrap; row-gap: 6px; padding-block: 8px 10px; min-height: 0; }
@@ -222,7 +233,7 @@ main:focus { outline: none; }
 .contact { position: relative; }
 .contact > img { width: 100%; }
 .hotspot { position: absolute; border-radius: 6px; }
-.hotspot:hover { background: rgb(255 255 255 / .12); }
+@media (hover: hover) { .hotspot:hover { background: rgb(255 255 255 / .12); } }
 
 /* Same gradient and items as media/contact.jpg, laid out to wrap. */
 .contact-mobile {
@@ -248,8 +259,9 @@ main:focus { outline: none; }
   padding: 0; border: 0; background: none; border-radius: var(--radius);
   cursor: zoom-in;
 }
-.zoomable img { transition: transform .25s ease, box-shadow .25s ease; }
-.zoomable:hover img { transform: translateY(-2px); box-shadow: 0 12px 28px rgb(7 119 190 / .18); }
+.zoomable img { transition: opacity 480ms var(--ease-out), transform .25s ease, box-shadow .25s ease; }
+@media (hover: hover) { .zoomable:hover img { transform: translateY(-2px); box-shadow: 0 12px 28px rgb(7 119 190 / .18); } }
+.zoomable:active img { transform: scale(.99); transition-duration: var(--dur-press); }
 .zoom-hint {
   position: absolute; right: clamp(10px, 2vw, 20px); bottom: clamp(10px, 2vw, 20px);
   display: inline-flex; align-items: center; gap: 6px;
@@ -297,4 +309,78 @@ html.no-scroll { overflow: hidden; }
   backdrop-filter: blur(6px);
   transition: background-color .15s ease;
 }
-.viewer-btn:hover { background: rgb(255 255 255 / .28); }
+@media (hover: hover) { .viewer-btn:hover { background: rgb(255 255 255 / .28); } }
+.viewer-btn:active { transform: scale(.94); }
+
+/* ---------- motion ---------- */
+
+/* Controls draw their own pressed state, so drop the gray tap flash. */
+.tab, .icon-btn, .zoomable, .viewer-btn, .hotspot { -webkit-tap-highlight-color: transparent; }
+.viewer-btn { transition: background-color .15s ease, transform var(--dur-press) var(--ease-out); }
+
+/* Thin neutral edge on photos (better-ui: pure black/white at 10%). */
+.zoomable .rounded { outline: 1px solid oklch(0 0 0 / .1); outline-offset: -1px; }
+.viewer-img { outline: 1px solid oklch(1 0 0 / .1); outline-offset: -1px; }
+
+/* Image loading: reserve the box, shimmer until decoded, then fade in. */
+.zoomable img { aspect-ratio: 2480 / 1772; object-fit: cover; }
+.program-list img { aspect-ratio: 1140 / 331; }
+.fade-img { opacity: 0; transition: opacity 480ms var(--ease-out), transform .25s ease, box-shadow .25s ease; }
+.fade-img.is-loaded { opacity: 1; }
+.skeleton { border-radius: var(--radius); }
+.program-list .skeleton { border-radius: 14px; }
+.skeleton:has(> .fade-img:not(.is-loaded)) {
+  background: linear-gradient(100deg, #edf2f7 30%, #f7f9fc 50%, #edf2f7 70%) 0 0 / 200% 100%;
+  animation: shimmer 1.3s linear infinite;
+}
+.skeleton:has(> .fade-img:not(.is-loaded)) .zoom-hint { opacity: 0; }
+.zoom-hint { transition: opacity var(--dur-enter) var(--ease-out); }
+@keyframes shimmer { to { background-position: -200% 0; } }
+
+/* Scroll reveal: fade up once, siblings staggered. */
+.reveal {
+  opacity: 0; transform: translateY(18px);
+  transition: opacity var(--dur-reveal) var(--ease-out), transform var(--dur-reveal) var(--ease-out);
+  transition-delay: calc(var(--i, 0) * var(--stagger));
+}
+.reveal.is-visible { opacity: 1; transform: none; }
+
+/* Page change: slide a little toward the tab that was chosen. */
+:root { --slide: 1; }
+:root[data-nav="back"] { --slide: -1; }
+#app { view-transition-name: page; }
+.site-header { view-transition-name: header; }
+::view-transition-group(page) { animation: none; }
+::view-transition-old(page) { animation: page-out var(--dur-exit) var(--ease-in) both; }
+::view-transition-new(page) { animation: page-in var(--dur-enter) var(--ease-out) both; }
+.route-enter { animation: page-in var(--dur-enter) var(--ease-out) both; } /* browsers without View Transitions */
+@keyframes page-out { to { opacity: 0; transform: translateX(calc(var(--slide) * -24px)); } }
+@keyframes page-in { from { opacity: 0; transform: translateX(calc(var(--slide) * 32px)); } }
+
+/* Sound toggle: small pop when the icon swaps. */
+.icon-btn.pop img { animation: pop 260ms var(--ease-out); }
+@keyframes pop { from { transform: scale(.78); } }
+
+/* Viewer: scale in from slightly smaller; close faster than it opens. */
+.viewer[open] .viewer-img { animation: viewer-img-in var(--dur-enter) var(--ease-out); }
+.viewer.is-closing { animation: fade-out var(--dur-exit) var(--ease-in) forwards; }
+.viewer.is-closing::backdrop { animation: fade-out var(--dur-exit) var(--ease-in) forwards; }
+.viewer.is-closing .viewer-img { animation: viewer-img-out var(--dur-exit) var(--ease-in) forwards; }
+@keyframes viewer-img-in { from { opacity: 0; transform: scale(.94); } }
+@keyframes viewer-img-out { to { opacity: 0; transform: scale(.96); } }
+@keyframes fade-out { to { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .fade-img, .reveal, .zoom-hint, .tab, .viewer-btn { transition: none; }
+  .reveal { opacity: 1; transform: none; }
+  .skeleton:has(> .fade-img:not(.is-loaded)) { animation: none; }
+  .route-enter, .icon-btn.pop img, .viewer[open] .viewer-img,
+  .viewer.is-closing, .viewer.is-closing::backdrop, .viewer.is-closing .viewer-img { animation: none; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
+
+/* Printing never scrolls, so show everything. */
+@media print {
+  .reveal, .fade-img { opacity: 1 !important; transform: none !important; }
+  .site-header { position: static; }
+}

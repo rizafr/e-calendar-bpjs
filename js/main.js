@@ -22,8 +22,41 @@
     return el;
   }
 
+  // Images start transparent and fade in once decoded; a parent with
+  // .skeleton shows a shimmer until then (see css "Image loading").
   function img(src, alt, cls) {
-    return h("img", { src: src, alt: alt || "", class: cls, loading: "lazy", decoding: "async" });
+    var el = h("img", { alt: alt || "", class: (cls ? cls + " " : "") + "fade-img", loading: "lazy", decoding: "async" });
+    function done() { el.classList.add("is-loaded"); }
+    el.addEventListener("load", done, { once: true });
+    el.addEventListener("error", done, { once: true });
+    el.src = src;
+    if (el.complete && el.naturalWidth) done();
+    return el;
+  }
+
+  // Scroll reveal: fade up when the element enters the viewport.
+  // i staggers siblings (40ms apart).
+  function reveal(el, i) {
+    el.classList.add("reveal");
+    if (i !== undefined) el.style.setProperty("--i", i);
+    return el;
+  }
+
+  var revealObserver = ("IntersectionObserver" in window) ? new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) {
+        e.target.classList.add("is-visible");
+        revealObserver.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.12, rootMargin: "0px 0px -6% 0px" }) : null;
+
+  function watchReveals() {
+    var els = app.querySelectorAll(".reveal");
+    els.forEach(function (el) {
+      if (revealObserver && !reduceMotion) revealObserver.observe(el);
+      else el.classList.add("is-visible");
+    });
   }
 
   /* ---------- header tabs ---------- */
@@ -76,6 +109,9 @@
     soundBtn.setAttribute("aria-pressed", String(on));
     soundBtn.setAttribute("aria-label", on ? "Matikan suara" : "Nyalakan suara");
     soundBtn.querySelector("img").src = on ? "media/icon-sound-on.png" : "media/icon-sound-off.png";
+    soundBtn.classList.remove("pop");
+    void soundBtn.offsetWidth;
+    soundBtn.classList.add("pop");
     videos().forEach(function (v) {
       v.muted = !on || v.hasAttribute("data-silent");
       // Turning sound on replays the visible animation so it is heard from the start.
@@ -105,7 +141,11 @@
     }
   }
 
+  var closingTimer = null;
+
   function openViewer(src, alt, trigger) {
+    clearTimeout(closingTimer);
+    viewer.classList.remove("is-closing");
     lastTrigger = trigger;
     viewerImg.src = src;
     viewerImg.alt = alt;
@@ -116,9 +156,19 @@
     history.pushState({ viewer: true }, "");
   }
 
+  // Exit runs at ~60% of the enter time; a timer, not animationend, does the
+  // closing, so the dialog always closes even if the animation is skipped.
   function closeViewer() {
-    if (viewer.open) viewer.close();
+    if (!viewer.open || viewer.classList.contains("is-closing")) return;
+    if (reduceMotion) { viewer.close(); return; }
+    viewer.classList.add("is-closing");
+    closingTimer = setTimeout(function () {
+      viewer.classList.remove("is-closing");
+      viewer.close();
+    }, 170);
   }
+  // Esc: run the same animated close instead of the instant default.
+  viewer.addEventListener("cancel", function (e) { e.preventDefault(); closeViewer(); });
 
   viewer.addEventListener("close", function () {
     document.documentElement.classList.remove("no-scroll");
@@ -137,7 +187,7 @@
 
   // eager: load right away (for images at the top of a page).
   function zoomable(src, alt, eager) {
-    var btn = h("button", { type: "button", class: "zoomable", "aria-label": "Lihat ukuran penuh: " + alt });
+    var btn = h("button", { type: "button", class: "zoomable skeleton", "aria-label": "Lihat ukuran penuh: " + alt });
     var pic = img(src, alt, "rounded");
     if (eager) pic.loading = "eager";
     btn.appendChild(pic);
@@ -158,14 +208,14 @@
     programs.appendChild(h("h2", { class: "sr-only" }, "Lima program jaminan"));
     var list = h("ul", { class: "container program-list" });
     C.home.programs.forEach(function (p) {
-      var li = h("li");
+      var li = reveal(h("li", { class: "skeleton" }), list.children.length);
       li.appendChild(img(p.src, p.name));
       list.appendChild(li);
     });
     programs.appendChild(list);
     f.appendChild(programs);
 
-    var jmo = h("section", { class: "container block" });
+    var jmo = reveal(h("section", { class: "container block" }));
     jmo.appendChild(zoomable(C.home.jmo.src, C.home.jmo.alt));
     f.appendChild(jmo);
     return f;
@@ -240,7 +290,7 @@
     f.appendChild(hero);
 
     if (p.title) {
-      var band = h("section", { class: "band" });
+      var band = reveal(h("section", { class: "band" }));
       var bi = h("div", { class: "container band-inner" });
       if (p.qr) bi.appendChild(img(p.qr, "Kode QR, scan di sini", "qr"));
       bi.appendChild(h("div", { class: "band-text" }, "<h1>" + p.title + "</h1><p>" + p.body + "</p>"));
@@ -252,7 +302,7 @@
     var labelText = "Kalender " + p.months.map(function (m) { return MONTHS[m]; }).join(" dan ") + " " + C.year;
     if (p.video) {
       // Desktop: the whole two-month video.
-      var media = h("div", { class: "calendar-video" });
+      var media = reveal(h("div", { class: "calendar-video" }));
       media.appendChild(calendarMedia(p, labelText, true));
       cal.appendChild(media);
       cal.appendChild(notesList(p));
@@ -261,7 +311,7 @@
       // with that month's notes as text under it. Only the first pane has sound.
       var split = h("div", { class: "calendar-split" });
       p.months.forEach(function (m, i) {
-        var pane = h("div", { class: "pane pane-" + (i === 0 ? "left" : "right") });
+        var pane = reveal(h("div", { class: "pane pane-" + (i === 0 ? "left" : "right") }));
         var crop = h("div", { class: "crop" });
         crop.appendChild(calendarMedia(p, MONTHS[m] + " " + C.year, i === 0));
         pane.appendChild(crop);
@@ -275,12 +325,12 @@
       cal.appendChild(split);
     } else {
       var months = h("div", { class: "months" });
-      p.months.forEach(function (m) { months.appendChild(monthGrid(C.year, m, p.notes && p.notes[m])); });
+      p.months.forEach(function (m, i) { months.appendChild(reveal(monthGrid(C.year, m, p.notes && p.notes[m]), i)); });
       cal.appendChild(months);
     }
     f.appendChild(cal);
 
-    var seg = h("section", { class: "container segments" });
+    var seg = reveal(h("section", { class: "container segments" }));
     seg.appendChild(h("h2", { class: "pill" }, C.segments.heading));
     var ul = h("ul", { class: "checks" });
     C.segments.items.forEach(function (s) { ul.appendChild(h("li", null, s)); });
@@ -315,11 +365,35 @@
     vids.forEach(function (v) { observer.observe(v.parentElement); });
   }
 
+  // Page order for the slide direction: home, then the periods left to right.
+  var currentIndex = null;
+
   function route() {
     var id = (location.hash || "").replace(/^#/, "") || "beranda";
-    var period = null;
-    C.periods.forEach(function (p) { if (p.id === id) period = p; });
+    var period = null, index = -1;
+    C.periods.forEach(function (p, i) { if (p.id === id) { period = p; index = i; } });
 
+    var first = currentIndex === null;
+    var same = index === currentIndex;
+    document.documentElement.setAttribute("data-nav", index >= currentIndex ? "forward" : "back");
+    currentIndex = index;
+
+    var update = function () { render(period); };
+    if (first || same || reduceMotion) {
+      update();
+    } else if (document.startViewTransition) {
+      // Cross-fade with a short slide toward the chosen tab. A newer
+      // navigation skips the running transition, so it never queues up.
+      document.startViewTransition(update);
+    } else {
+      update();
+      app.classList.remove("route-enter");
+      void app.offsetWidth; // restart the fallback animation
+      app.classList.add("route-enter");
+    }
+  }
+
+  function render(period) {
     app.innerHTML = "";
     app.appendChild(period ? periodView(period) : homeView());
     document.title = (period ? period.label.replace(" - ", "–") + " · " : "") + "E-Calendar BPJS Ketenagakerjaan " + C.year;
@@ -330,8 +404,9 @@
       if (on) t.setAttribute("aria-current", "page"); else t.removeAttribute("aria-current");
     });
 
-    window.scrollTo(0, 0);
+    window.scrollTo({ top: 0, behavior: "instant" }); // not smooth: a new page starts at the top
     watchVideos();
+    watchReveals();
   }
 
   window.addEventListener("hashchange", function () { route(); app.focus({ preventScroll: true }); });
