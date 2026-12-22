@@ -7,11 +7,15 @@
  *   benefits - checklist under the calendar; an item may be [text, [sub-items]]
  *   notes    - date notes under each month. color: "red" (libur) or "blue" (pengingat)
  */
+// Videos are served from the Cloudflare R2 bucket "temp-bucket". media/ keeps the
+// same files: set this to "media/" to serve them from the site itself.
+var VIDEO = "https://ecalendar-media.gomigrant.co.id/e-calendar-bpjs/";
+
 window.CONFIG = {
   year: 2027,
 
   home: {
-    cover: { video: "media/home-cover.mp4", poster: "media/home-cover.jpg", alt: "JMO dan BPJS Ketenagakerjaan 2027: pekerja Indonesia dari berbagai sektor" },
+    cover: { video: VIDEO + "home-cover.mp4", poster: "media/home-cover.jpg", alt: "JMO dan BPJS Ketenagakerjaan 2027: pekerja Indonesia dari berbagai sektor" },
     // Cut from assets/LIMA PROGRAM JAMINAN so they can wrap on small screens.
     programs: [
       { src: "media/program-jkk.png", name: "Jaminan Kecelakaan Kerja" },
@@ -20,7 +24,7 @@ window.CONFIG = {
       { src: "media/program-jp.png", name: "Jaminan Pensiun" },
       { src: "media/program-jkp.png", name: "Jaminan Kehilangan Pekerjaan" }
     ],
-    jmo: { video: "media/home-jmo.mp4", poster: "media/home-jmo.jpg", alt: "JMO Super Apps: satu genggaman untuk beragam kemudahan. Download JMO sekarang di Google Play dan App Store." }
+    jmo: { video: VIDEO + "home-jmo.mp4", poster: "media/home-jmo.jpg", alt: "JMO Super Apps: satu genggaman untuk beragam kemudahan. Download JMO sekarang di Google Play dan App Store." }
   },
 
   // Desktop: hotspots over media/contact.jpg, in % of the image box.
@@ -39,8 +43,8 @@ window.CONFIG = {
   periods: [
     {
       id: "jan-feb", label: "JAN - FEB", months: [0, 1],
-      visual: { video: "media/jan-feb-hero.mp4", poster: "media/jan-feb-hero.jpg", alt: "Petugas BPJS Ketenagakerjaan bersama pekerja: Host-to-Host, Petugas Siap Membantu, Proses Klaim Mudah, Kemudahan Pendaftaran, Layanan Proaktif, Layanan Tanpa Henti" },
-      video: "media/jan-feb-calendar.mp4",
+      visual: { video: VIDEO + "jan-feb-hero.mp4", poster: "media/jan-feb-hero.jpg", alt: "Petugas BPJS Ketenagakerjaan bersama pekerja: Host-to-Host, Petugas Siap Membantu, Proses Klaim Mudah, Kemudahan Pendaftaran, Layanan Proaktif, Layanan Tanpa Henti" },
+      video: VIDEO + "jan-feb-calendar.mp4",
       poster: "media/jan-feb-calendar-poster.jpg",
       qr: "media/qr-jan-feb.png",
       title: "Mengiringi Langkah Pekerja Tanpa Sekat dan Batas",
@@ -68,8 +72,8 @@ window.CONFIG = {
     },
     {
       id: "mar-apr", label: "MAR - APR", months: [2, 3],
-      visual: { video: "media/mar-apr-hero.mp4", poster: "media/mar-apr-hero.jpg", alt: "Pekerja di Warung Bu Sri menunjukkan aplikasi: Bisa Auto Debet, Pembayaran Mudah, Skema Iuran Fleksibel" },
-      video: "media/mar-apr-calendar.mp4",
+      visual: { video: VIDEO + "mar-apr-hero.mp4", poster: "media/mar-apr-hero.jpg", alt: "Pekerja di Warung Bu Sri menunjukkan aplikasi: Bisa Auto Debet, Pembayaran Mudah, Skema Iuran Fleksibel" },
+      video: VIDEO + "mar-apr-calendar.mp4",
       poster: "media/mar-apr-calendar-poster.jpg",
       qr: "media/qr-mar-apr.png",
       title: "Iuran yang Fleksibel dan Ringan",
@@ -102,8 +106,8 @@ window.CONFIG = {
     },
     {
       id: "mei-jun", label: "MEI - JUN", months: [4, 5],
-      visual: { video: "media/mei-jun-hero.mp4", poster: "media/mei-jun-hero.jpg", alt: "Values Beyond Protection: manfaat program JKK, JKM, JHT, JP, JKP, rumah impian dengan program MLT, dan pelatihan PEKA" },
-      video: "media/mei-jun-calendar.mp4",
+      visual: { video: VIDEO + "mei-jun-hero.mp4", poster: "media/mei-jun-hero.jpg", alt: "Values Beyond Protection: manfaat program JKK, JKM, JHT, JP, JKP, rumah impian dengan program MLT, dan pelatihan PEKA" },
+      video: VIDEO + "mei-jun-calendar.mp4",
       poster: "media/mei-jun-calendar-poster.jpg",
       qr: "media/qr-mei-jun.png",
       title: "Values Beyond Protection",
@@ -131,8 +135,8 @@ window.CONFIG = {
     },
     {
       id: "jul-ags", label: "JUL - AGS", months: [6, 7],
-      visual: { video: "media/jul-ags-hero.mp4", poster: "media/jul-ags-hero.jpg", alt: "Penyerahan penghargaan Jamsostek STAR di pabrik: Zero Accident, ESG, Insentif, Legitimasi Bagi Setiap Perusahaan" },
-      video: "media/jul-ags-calendar.mp4",
+      visual: { video: VIDEO + "jul-ags-hero.mp4", poster: "media/jul-ags-hero.jpg", alt: "Penyerahan penghargaan Jamsostek STAR di pabrik: Zero Accident, ESG, Insentif, Legitimasi Bagi Setiap Perusahaan" },
+      video: VIDEO + "jul-ags-calendar.mp4",
       poster: "media/jul-ags-calendar-poster.jpg",
       qr: "media/qr-jul-ags.png",
       title: "Standar Baru Legitimasi Bisnis dan Investasi Sosial",
@@ -158,8 +162,8 @@ window.CONFIG = {
     },
     {
       id: "sep-okt", label: "SEP - OKT", months: [8, 9],
-      visual: { video: "media/sep-okt-hero.mp4", poster: "media/sep-okt-hero.jpg", alt: "Pejabat daerah menyerahkan kartu kepada petani, di tengah pekerja dan keluarga Indonesia" },
-      video: "media/sep-okt-calendar.mp4",
+      visual: { video: VIDEO + "sep-okt-hero.mp4", poster: "media/sep-okt-hero.jpg", alt: "Pejabat daerah menyerahkan kartu kepada petani, di tengah pekerja dan keluarga Indonesia" },
+      video: VIDEO + "sep-okt-calendar.mp4",
       poster: "media/sep-okt-calendar-poster.jpg",
       qr: "media/qr-sep-okt.png",
       title: "Sebagai Instrumen Kemakmuran Bangsa",
@@ -183,8 +187,8 @@ window.CONFIG = {
     },
     {
       id: "nov-des", label: "NOV - DES", months: [10, 11],
-      visual: { video: "media/nov-des-hero.mp4", poster: "media/nov-des-hero.jpg", alt: "Toko bunga penerima manfaat program PEKA: Produktif, Pelatihan, Profit" },
-      video: "media/nov-des-calendar.mp4",
+      visual: { video: VIDEO + "nov-des-hero.mp4", poster: "media/nov-des-hero.jpg", alt: "Toko bunga penerima manfaat program PEKA: Produktif, Pelatihan, Profit" },
+      video: VIDEO + "nov-des-calendar.mp4",
       poster: "media/nov-des-calendar-poster.jpg",
       qr: "media/qr-nov-des.png",
       title: "Bangkit Merajut Kemandirian Menuju Kesejahteraan Berkelanjutan",
