@@ -77,7 +77,7 @@ window.CONFIG = {
       poster: "media/mar-apr-calendar-poster.jpg",
       qr: "media/qr-mar-apr.png",
       title: "Iuran yang Fleksibel dan Ringan",
-      body: "Dalam Setiap langkah dan perjuangan layak mendapat perlindungan. Kini, semua sektor pekerja dapat menjadi bagian dari BPJS Ketenagakerjaan dengan skema iuran yang fleksibel dan ringan.",
+      body: "Setiap langkah dan perjuangan layak mendapat perlindungan. Kini, semua sektor pekerja dapat menjadi bagian dari BPJS Ketenagakerjaan dengan skema iuran yang fleksibel dan ringan.",
       benefits: {
         heading: "Manfaat Program <strong>Jaminan Kecelakaan Kerja (JKK)</strong><sup>*</sup>",
         items: [
@@ -106,7 +106,7 @@ window.CONFIG = {
     },
     {
       id: "mei-jun", label: "MEI - JUN", months: [4, 5],
-      visual: { video: VIDEO + "mei-jun-hero.mp4", poster: "media/mei-jun-hero.jpg", alt: "Values Beyond Protection: manfaat program JKK, JKM, JHT, JP, JKP, rumah impian dengan program MLT, dan pelatihan PEKA" },
+      visual: { video: VIDEO + "mei-jun-hero.mp4?v=2", poster: "media/mei-jun-hero.jpg", alt: "Values Beyond Protection: manfaat program JKK, JKM, JHT, JP, JKP, rumah impian dengan program MLT, dan pelatihan PEKA" },
       video: VIDEO + "mei-jun-calendar.mp4",
       poster: "media/mei-jun-calendar-poster.jpg",
       qr: "media/qr-mei-jun.png",
@@ -135,7 +135,7 @@ window.CONFIG = {
     },
     {
       id: "jul-ags", label: "JUL - AGS", months: [6, 7],
-      visual: { video: VIDEO + "jul-ags-hero.mp4", poster: "media/jul-ags-hero.jpg", alt: "Penyerahan penghargaan Jamsostek STAR di pabrik: Zero Accident, ESG, Insentif, Legitimasi Bagi Setiap Perusahaan" },
+      visual: { video: VIDEO + "jul-ags-hero.mp4?v=2", poster: "media/jul-ags-hero.jpg", alt: "Penyerahan penghargaan Jamsostek STAR di pabrik: Zero Accident, ESG, Insentif, Legitimasi Bagi Setiap Perusahaan" },
       video: VIDEO + "jul-ags-calendar.mp4",
       poster: "media/jul-ags-calendar-poster.jpg",
       qr: "media/qr-jul-ags.png",
@@ -163,7 +163,7 @@ window.CONFIG = {
     {
       id: "sep-okt", label: "SEP - OKT", months: [8, 9],
       visual: { video: VIDEO + "sep-okt-hero.mp4", poster: "media/sep-okt-hero.jpg", alt: "Pejabat daerah menyerahkan kartu kepada petani, di tengah pekerja dan keluarga Indonesia" },
-      video: VIDEO + "sep-okt-calendar.mp4",
+      video: VIDEO + "sep-okt-calendar.mp4?v=2",
       poster: "media/sep-okt-calendar-poster.jpg",
       qr: "media/qr-sep-okt.png",
       title: "Sebagai Instrumen Kemakmuran Bangsa",
