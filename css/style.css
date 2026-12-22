@@ -125,7 +125,7 @@ main:focus { outline: none; }
 /* ---------- period ---------- */
 .band { background: var(--blue); color: #fff; padding-block: clamp(18px, 2.4vw, 26px); }
 .band-inner { display: flex; align-items: center; gap: clamp(16px, 3vw, 36px); }
-.qr { width: clamp(96px, 12vw, 128px); flex: none; border-radius: 12px; }
+.qr { width: clamp(96px, 12vw, 128px); aspect-ratio: 409 / 523; flex: none; border-radius: 12px; }
 .band-text h1 {
   margin: 0 0 6px;
   font-size: clamp(16px, 1.9vw, 21px); font-weight: 900; letter-spacing: .01em;
@@ -324,6 +324,7 @@ html.no-scroll { overflow: hidden; }
   transition-delay: calc(var(--i, 0) * var(--stagger));
 }
 .reveal.is-visible { opacity: 1; transform: none; }
+.reveal.is-instant { transition: none; }
 
 /* Page change: slide a little toward the tab that was chosen. */
 :root { --slide: 1; }

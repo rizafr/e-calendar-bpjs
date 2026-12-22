@@ -204,6 +204,11 @@
     return vid;
   }
 
+  // The still shown until a hero animation plays is its first frame, so starting
+  // playback changes nothing on screen. media.poster (the finished artwork) is
+  // only for the full-size view and reduced motion.
+  function startStill(media) { return media.poster.replace(".jpg", "-start.jpg"); }
+
   // A hero animation; clicking it opens its still frame full size.
   function zoomable(media) {
     var btn = h("button", { type: "button", class: "zoomable skeleton", "aria-label": "Lihat ukuran penuh: " + media.alt });
@@ -212,7 +217,7 @@
       pic = img(media.poster, media.alt, "rounded");
       pic.loading = "eager";
     } else {
-      pic = video(media.video, media.poster, media.alt, true);
+      pic = video(media.video, startStill(media), media.alt, true);
       pic.className = "rounded";
     }
     btn.appendChild(pic);
@@ -267,7 +272,9 @@
 
     var band = reveal(h("section", { class: "band" }));
     var bi = h("div", { class: "container band-inner" });
-    bi.appendChild(img(p.qr, "Kode QR, scan di sini", "qr"));
+    var qr = img(p.qr, "Kode QR, scan di sini", "qr");
+    qr.loading = "eager";
+    bi.appendChild(qr);
     bi.appendChild(h("div", { class: "band-text" }, "<h1>" + p.title + "</h1><p>" + p.body + "</p>"));
     band.appendChild(bi);
     f.appendChild(band);
@@ -352,7 +359,8 @@
     currentIndex = index;
 
     var update = function () { render(period); };
-    if (first || same || reduceMotion) {
+    // Phones swap pages at once: cross-fading two full-screen pages reads as flicker.
+    if (first || same || reduceMotion || smallScreen.matches) {
       update();
     } else if (document.startViewTransition) {
       // Cross-fade with a short slide toward the chosen tab. A newer
@@ -364,6 +372,21 @@
       void app.offsetWidth; // restart the fallback animation
       app.classList.add("route-enter");
     }
+  }
+
+  // After a tab tap on a phone, what is already on screen shows without fading in.
+  function showAboveFold() {
+    if (!smallScreen.matches) return;
+    app.querySelectorAll(".reveal").forEach(function (el) {
+      if (el.getBoundingClientRect().top < window.innerHeight) el.classList.add("is-instant", "is-visible");
+    });
+  }
+
+  // Fetch the hero stills and QR codes ahead of time so a tab opens complete.
+  function preloadStills() {
+    var heroes = [C.home.cover, C.home.jmo].concat(C.periods.map(function (p) { return p.visual; }));
+    heroes.forEach(function (m) { new Image().src = reduceMotion ? m.poster : startStill(m); });
+    C.periods.forEach(function (p) { new Image().src = p.qr; });
   }
 
   function render(period) {
@@ -382,6 +405,12 @@
     watchReveals();
   }
 
-  window.addEventListener("hashchange", function () { route(); app.focus({ preventScroll: true }); });
+  window.addEventListener("hashchange", function () {
+    route();
+    showAboveFold();
+    app.focus({ preventScroll: true });
+  });
   route();
+  if (document.readyState === "complete") preloadStills();
+  else window.addEventListener("load", preloadStills);
 })();
