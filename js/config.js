@@ -1,18 +1,17 @@
 /*
- * Site content. Add a period's assets here as they arrive:
- *   visual  - hero image for the period (media/...)
- *   video   - calendar animation (mp4). Without it, the calendar is drawn in HTML.
- *   poster  - still frame for the video (shown before it plays / reduced motion)
- *   qr      - "Scan di sini" card image
+ * Site content. Each period has:
+ *   visual   - looping hero animation (mp4) and its poster still (also the full-size view)
+ *   video    - looping calendar animation; poster is its still frame
+ *   qr       - "Scan di sini" card image
  *   title, body - text for the blue band (HTML allowed in body)
- *   notes   - date notes under each month. color: "red" (libur) or "blue" (pengingat)
- *             iconFor: day numbers that get the iuran-reminder shield in the drawn calendar
+ *   benefits - checklist under the calendar; an item may be [text, [sub-items]]
+ *   notes    - date notes under each month. color: "red" (libur) or "blue" (pengingat)
  */
 window.CONFIG = {
   year: 2027,
 
   home: {
-    cover: { src: "media/home-cover.jpg", alt: "JMO dan BPJS Ketenagakerjaan 2027: pekerja Indonesia dari berbagai sektor" },
+    cover: { video: "media/home-cover.mp4", poster: "media/home-cover.jpg", alt: "JMO dan BPJS Ketenagakerjaan 2027: pekerja Indonesia dari berbagai sektor" },
     // Cut from assets/LIMA PROGRAM JAMINAN so they can wrap on small screens.
     programs: [
       { src: "media/program-jkk.png", name: "Jaminan Kecelakaan Kerja" },
@@ -21,12 +20,7 @@ window.CONFIG = {
       { src: "media/program-jp.png", name: "Jaminan Pensiun" },
       { src: "media/program-jkp.png", name: "Jaminan Kehilangan Pekerjaan" }
     ],
-    jmo: { src: "media/home-jmo.jpg", alt: "JMO Super Apps: satu genggaman untuk beragam kemudahan. Download JMO sekarang di Google Play dan App Store." }
-  },
-
-  segments: {
-    heading: "Segmen Pekerja yang Dilindungi <strong>BPJS Ketenagakerjaan</strong>",
-    items: ["Penerima Upah (PU)", "Bukan Penerima Upah (BPU)", "Jasa Konstruksi (Jakon)", "Pekerja Migran Indonesia (PMI)"]
+    jmo: { video: "media/home-jmo.mp4", poster: "media/home-jmo.jpg", alt: "JMO Super Apps: satu genggaman untuk beragam kemudahan. Download JMO sekarang di Google Play dan App Store." }
   },
 
   // Desktop: hotspots over media/contact.jpg, in % of the image box.
@@ -45,12 +39,21 @@ window.CONFIG = {
   periods: [
     {
       id: "jan-feb", label: "JAN - FEB", months: [0, 1],
-      visual: { src: "media/jan-feb-visual.jpg", alt: "Petugas BPJS Ketenagakerjaan bersama pekerja: Host-to-Host, Petugas Siap Membantu, Proses Klaim Mudah, Kemudahan Pendaftaran, Layanan Proaktif, Layanan Tanpa Henti" },
+      visual: { video: "media/jan-feb-hero.mp4", poster: "media/jan-feb-hero.jpg", alt: "Petugas BPJS Ketenagakerjaan bersama pekerja: Host-to-Host, Petugas Siap Membantu, Proses Klaim Mudah, Kemudahan Pendaftaran, Layanan Proaktif, Layanan Tanpa Henti" },
       video: "media/jan-feb-calendar.mp4",
       poster: "media/jan-feb-calendar-poster.jpg",
       qr: "media/qr-jan-feb.png",
       title: "Mengiringi Langkah Pekerja Tanpa Sekat dan Batas",
       body: "Dalam setiap langkah dan perjalanan pekerja, perlindungan selalu hadir menyertai. BPJS Ketenagakerjaan terus berupaya menjangkau berbagai segmen pekerja, menjadi bagian dari perjalanan menuju masa depan yang lebih aman. Didukung integrasi <em>Host-to-Host</em>, data kepesertaan perusahaan terhubung secara otomatis dengan SIPP BPJS Ketenagakerjaan, sehingga informasi yang tersaji lebih terkini, akurat, dan valid.",
+      benefits: {
+        heading: "Segmen Pekerja yang Dilindungi <strong>BPJS Ketenagakerjaan</strong>",
+        items: [
+          "Penerima Upah (PU)",
+          "Bukan Penerima Upah (BPU)",
+          "Jasa Konstruksi (Jakon)",
+          "Pekerja Migran Indonesia (PMI)"
+        ]
+      },
       notes: {
         0: [
           { day: 1, color: "red", text: "Tahun Baru 2027 Masehi" },
@@ -63,12 +66,149 @@ window.CONFIG = {
         ]
       }
     },
-    // The periods below have no visual, video, QR or copy yet. Their calendars are
-    // drawn in HTML. Holiday notes are left empty until the official 2027 list is in.
-    { id: "mar-apr", label: "MAR - APR", months: [2, 3] },
-    { id: "mei-jun", label: "MEI - JUN", months: [4, 5] },
-    { id: "jul-ags", label: "JUL - AGS", months: [6, 7] },
-    { id: "sep-okt", label: "SEP - OKT", months: [8, 9] },
-    { id: "nov-des", label: "NOV - DES", months: [10, 11] }
+    {
+      id: "mar-apr", label: "MAR - APR", months: [2, 3],
+      visual: { video: "media/mar-apr-hero.mp4", poster: "media/mar-apr-hero.jpg", alt: "Pekerja di Warung Bu Sri menunjukkan aplikasi: Bisa Auto Debet, Pembayaran Mudah, Skema Iuran Fleksibel" },
+      video: "media/mar-apr-calendar.mp4",
+      poster: "media/mar-apr-calendar-poster.jpg",
+      qr: "media/qr-mar-apr.png",
+      title: "Iuran yang Fleksibel dan Ringan",
+      body: "Dalam Setiap langkah dan perjuangan layak mendapat perlindungan. Kini, semua sektor pekerja dapat menjadi bagian dari BPJS Ketenagakerjaan dengan skema iuran yang fleksibel dan ringan.",
+      benefits: {
+        heading: "Manfaat Program <strong>Jaminan Kecelakaan Kerja (JKK)</strong><sup>*</sup>",
+        items: [
+          "Perlindungan di perjalanan dan tempat kerja",
+          "Perawatan tanpa batas biaya sesuai kebutuhan medis",
+          "Santunan kematian akibat kecelakaan kerja 48x upah",
+          "Santunan cacat total tetap 56x upah",
+          "Layanan <em>home care</em> maksimal Rp20 juta",
+          "Bantuan beasiswa maksimal Rp174 juta untuk 2 anak",
+          "Santunan tidak mampu bekerja selama 12 bulan pertama diberikan 100% upah dan mulai bulan 13 s.d. sembuh diberikan 50% upah"
+        ],
+        footnote: "*Syarat dan ketentuan berlaku"
+      },
+      notes: {
+        2: [
+          { day: 8, color: "red", text: "Hari Raya Nyepi (Tahun Baru Saka 1949)" },
+          { day: "10-11", color: "red", text: "Hari Raya Idul Fitri 1448 Hijriah" },
+          { day: 26, color: "red", text: "Wafat Yesus Kristus" },
+          { day: 28, color: "red", text: "Hari Paskah" },
+          { day: 31, color: "blue", text: "Ayo bayar iuran tepat waktu" }
+        ],
+        3: [
+          { day: 30, color: "blue", text: "Ayo bayar iuran tepat waktu" }
+        ]
+      }
+    },
+    {
+      id: "mei-jun", label: "MEI - JUN", months: [4, 5],
+      visual: { video: "media/mei-jun-hero.mp4", poster: "media/mei-jun-hero.jpg", alt: "Values Beyond Protection: manfaat program JKK, JKM, JHT, JP, JKP, rumah impian dengan program MLT, dan pelatihan PEKA" },
+      video: "media/mei-jun-calendar.mp4",
+      poster: "media/mei-jun-calendar-poster.jpg",
+      qr: "media/qr-mei-jun.png",
+      title: "Values Beyond Protection",
+      body: "BPJS Ketenagakerjaan hadir mendampingi peserta dan keluarganya secara berkelanjutan, mulai dari sebelum risiko terjadi, memberikan perlindungan saat risiko terjadi, hingga menghadirkan nilai tambah melalui peningkatan kompetensi, produktivitas, dan kemandirian peserta serta keluarganya.",
+      benefits: {
+        heading: "Manfaat Program <strong>Jaminan Hari Tua (JHT)</strong>",
+        items: [
+          "Tabungan untuk persiapan hari tua berupa akumulasi iuran ditambah dengan hasil pengembangan."
+        ]
+      },
+      notes: {
+        4: [
+          { day: 1, color: "red", text: "Hari Buruh Internasional" },
+          { day: 6, color: "red", text: "Kenaikan Yesus Kristus" },
+          { day: 17, color: "red", text: "Hari Raya Idul Adha 1448 Hijriah" },
+          { day: 20, color: "red", text: "Hari Raya Waisak 2571 BE" },
+          { day: 31, color: "blue", text: "Ayo bayar iuran tepat waktu" }
+        ],
+        5: [
+          { day: 1, color: "red", text: "Hari Lahir Pancasila" },
+          { day: 6, color: "red", text: "Tahun Baru Islam 1449 Hijriah" },
+          { day: 30, color: "blue", text: "Ayo bayar iuran tepat waktu" }
+        ]
+      }
+    },
+    {
+      id: "jul-ags", label: "JUL - AGS", months: [6, 7],
+      visual: { video: "media/jul-ags-hero.mp4", poster: "media/jul-ags-hero.jpg", alt: "Penyerahan penghargaan Jamsostek STAR di pabrik: Zero Accident, ESG, Insentif, Legitimasi Bagi Setiap Perusahaan" },
+      video: "media/jul-ags-calendar.mp4",
+      poster: "media/jul-ags-calendar-poster.jpg",
+      qr: "media/qr-jul-ags.png",
+      title: "Standar Baru Legitimasi Bisnis dan Investasi Sosial",
+      body: "Jamsostek STAR menjadi salah satu upaya memperkuat perlindungan pekerja dengan mendorong perusahaan memastikan seluruh pekerja terlindungi, menjaga kepesertaan tetap aktif, menjangkau pekerja di seluruh rantai ekosistem, serta menerapkan prosedur kerja yang aman guna mewujudkan lingkungan kerja produktif, meminimalkan risiko kecelakaan kerja (<em>Zero Accident</em>), dan memastikan perlindungan berjalan menyeluruh dan berkelanjutan.",
+      benefits: {
+        heading: "Manfaat Program <strong>Jaminan Kematian (JKM)</strong><sup>*</sup>",
+        items: [
+          ["Total manfaat santunan Rp42 juta berupa:", ["Santunan kematian Rp20 juta", "Biaya pemakaman Rp10 juta", "Santunan berkala Rp12 juta (dibayarkan sekaligus)"]],
+          "Bantuan beasiswa maks. Rp174 juta untuk 2 anak"
+        ],
+        footnote: "*Syarat dan ketentuan berlaku"
+      },
+      notes: {
+        6: [
+          { day: 31, color: "blue", text: "Ayo bayar iuran tepat waktu" }
+        ],
+        7: [
+          { day: 15, color: "red", text: "Maulid Nabi Muhammad SAW" },
+          { day: 17, color: "red", text: "Hari Kemerdekaan Republik Indonesia" },
+          { day: 31, color: "blue", text: "Ayo bayar iuran tepat waktu" }
+        ]
+      }
+    },
+    {
+      id: "sep-okt", label: "SEP - OKT", months: [8, 9],
+      visual: { video: "media/sep-okt-hero.mp4", poster: "media/sep-okt-hero.jpg", alt: "Pejabat daerah menyerahkan kartu kepada petani, di tengah pekerja dan keluarga Indonesia" },
+      video: "media/sep-okt-calendar.mp4",
+      poster: "media/sep-okt-calendar-poster.jpg",
+      qr: "media/qr-sep-okt.png",
+      title: "Sebagai Instrumen Kemakmuran Bangsa",
+      body: "BPJS Ketenagakerjaan menjadi wujud kehadiran negara dalam meningkatkan kesejahteraan pekerja dan keluarganya. Melalui perlindungan dari berbagai risiko kerja dan sosial-ekonomi, program ini menjaga ketahanan ekonomi keluarga, mendukung produktivitas pekerja, serta mendorong pembangunan bangsa. Didukung pemerintah, perluasan perlindungan sosial turut mencegah kemiskinan baru dan mendorong pengentasan kemiskinan.",
+      benefits: {
+        heading: "Manfaat Program <strong>Jaminan Kehilangan Pekerjaan (JKP)</strong>",
+        items: [
+          "Bantuan uang tunai",
+          "Informasi lowongan kerja",
+          "Pelatihan kerja"
+        ]
+      },
+      notes: {
+        8: [
+          { day: 30, color: "blue", text: "Ayo bayar iuran tepat waktu" }
+        ],
+        9: [
+          { day: 31, color: "blue", text: "Ayo bayar iuran tepat waktu" }
+        ]
+      }
+    },
+    {
+      id: "nov-des", label: "NOV - DES", months: [10, 11],
+      visual: { video: "media/nov-des-hero.mp4", poster: "media/nov-des-hero.jpg", alt: "Toko bunga penerima manfaat program PEKA: Produktif, Pelatihan, Profit" },
+      video: "media/nov-des-calendar.mp4",
+      poster: "media/nov-des-calendar-poster.jpg",
+      qr: "media/qr-nov-des.png",
+      title: "Bangkit Merajut Kemandirian Menuju Kesejahteraan Berkelanjutan",
+      body: "Melalui Program Pemberdayaan Ekonomi dan Kemandirian Penerima Manfaat (PEKA), BPJS Ketenagakerjaan membantu ahli waris dan penerima manfaat mengembangkan kemandirian ekonomi melalui pelatihan, pendampingan, dan dukungan usaha. Dengan demikian, santunan yang diterima dapat menjadi modal untuk membangun masa depan yang lebih sejahtera.",
+      benefits: {
+        heading: "Manfaat Program <strong>Jaminan Pensiun (JP)</strong>",
+        items: [
+          "Manfaat Pensiun Hari Tua",
+          "Manfaat Pensiun Janda/Duda",
+          "Manfaat Pensiun Cacat",
+          "Manfaat Pensiun Anak",
+          "Manfaat Pensiun Orang Tua"
+        ]
+      },
+      notes: {
+        10: [
+          { day: 30, color: "blue", text: "Ayo bayar iuran tepat waktu" }
+        ],
+        11: [
+          { day: 25, color: "red", text: "Hari Raya Natal" },
+          { day: 26, color: "red", text: "Isra Mikraj Nabi Muhammad SAW 1449 H" },
+          { day: 31, color: "blue", text: "Ayo bayar iuran tepat waktu" }
+        ]
+      }
+    }
   ]
 };

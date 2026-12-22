@@ -15,13 +15,12 @@ python3 -m http.server 8137
 - `js/config.js` – all content: periods, visuals, video, QR, copy, holiday notes, contact links
 - `js/main.js` – hash routing (`#beranda`, `#jan-feb`, …), calendar rendering, sound toggle, image viewer
 - `css/style.css` – styles, including the mobile layout
-- `media/` – web-sized copies of the assets (the video is re-encoded to 2400×1200 so phones can play it)
+- `media/` – web-sized copies of the assets (videos are re-encoded: heroes to 1600 px wide, calendars to 2400×1200, so phones can play them)
 - `fonts/` – Satoshi
 - `assets/` – original design files, not served
 
 ## Adding a period
 
-Put its files in `media/` and fill in that period's `visual`, `video`, `poster`, `qr`, `title`, `body` and `notes` in `js/config.js`.
-Periods without a `video` get a calendar drawn in HTML.
+Put its files in `media/` and fill in that period's `visual`, `video`, `poster`, `qr`, `title`, `body`, `benefits` and `notes` in `js/config.js`. All of them are required.
 
 Check the social media URLs in `contactLinks` before going live.

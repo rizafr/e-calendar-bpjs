@@ -8,7 +8,6 @@
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   var MONTHS = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
-  var DAYS = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"];
 
   var soundOn = false;
   var observer = null;
@@ -112,11 +111,23 @@
     soundBtn.classList.remove("pop");
     void soundBtn.offsetWidth;
     soundBtn.classList.add("pop");
+    // Turning sound on replays the animation in view so it is heard from the start.
+    var v = on && mostVisible();
+    if (v) { v.currentTime = 0; v.play().catch(function () {}); }
+    applySound();
+  }
+
+  // Only one animation is heard at a time: the one with sound that is most in view.
+  function mostVisible() {
+    var best = null;
     videos().forEach(function (v) {
-      v.muted = !on || v.hasAttribute("data-silent");
-      // Turning sound on replays the visible animation so it is heard from the start.
-      if (on && v.offsetParent !== null) { v.currentTime = 0; v.play().catch(function () {}); }
+      if (!v.hasAttribute("data-silent") && v.ratio > 0 && (!best || v.ratio > best.ratio)) best = v;
     });
+    return best;
+  }
+  function applySound() {
+    var best = soundOn ? mostVisible() : null;
+    videos().forEach(function (v) { v.muted = v !== best; });
   }
   soundBtn.addEventListener("click", function () { setSound(!soundOn); });
 
@@ -185,15 +196,29 @@
   // Tapping the dark area around the image closes it.
   viewerScroll.addEventListener("click", function (e) { if (e.target === viewerScroll || e.target.classList.contains("viewer-stage")) closeViewer(); });
 
-  // eager: load right away (for images at the top of a page).
-  function zoomable(src, alt, eager) {
-    var btn = h("button", { type: "button", class: "zoomable skeleton", "aria-label": "Lihat ukuran penuh: " + alt });
-    var pic = img(src, alt, "rounded");
-    if (eager) pic.loading = "eager";
+  // A looping animation. Muted until the sound toggle is on (see applySound).
+  function video(src, poster, label, withSound) {
+    var vid = h("video", { src: src, poster: poster, playsinline: "", muted: "", loop: "", preload: "metadata", "aria-label": label });
+    if (!withSound) vid.setAttribute("data-silent", "");
+    vid.muted = true;
+    return vid;
+  }
+
+  // A hero animation; clicking it opens its still frame full size.
+  function zoomable(media) {
+    var btn = h("button", { type: "button", class: "zoomable skeleton", "aria-label": "Lihat ukuran penuh: " + media.alt });
+    var pic;
+    if (reduceMotion) {
+      pic = img(media.poster, media.alt, "rounded");
+      pic.loading = "eager";
+    } else {
+      pic = video(media.video, media.poster, media.alt, true);
+      pic.className = "rounded";
+    }
     btn.appendChild(pic);
     btn.appendChild(h("span", { class: "zoom-hint", "aria-hidden": "true" },
       '<svg viewBox="0 0 24 24" width="18" height="18"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5 21 21M10.5 7.5v6M7.5 10.5h6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>Lihat penuh'));
-    btn.addEventListener("click", function () { openViewer(src, alt, btn); });
+    btn.addEventListener("click", function () { openViewer(media.poster, media.alt, btn); });
     return btn;
   }
 
@@ -201,7 +226,7 @@
   function homeView() {
     var f = document.createDocumentFragment();
     var cover = h("section", { class: "container block" });
-    cover.appendChild(zoomable(C.home.cover.src, C.home.cover.alt, true));
+    cover.appendChild(zoomable(C.home.cover));
     f.appendChild(cover);
 
     var programs = h("section", { class: "programs" });
@@ -216,125 +241,78 @@
     f.appendChild(programs);
 
     var jmo = reveal(h("section", { class: "container block" }));
-    jmo.appendChild(zoomable(C.home.jmo.src, C.home.jmo.alt));
+    jmo.appendChild(zoomable(C.home.jmo));
     f.appendChild(jmo);
     return f;
   }
 
-  function monthGrid(year, m, notes) {
-    var wrap = h("div", { class: "month" });
-    wrap.appendChild(h("h2", { class: "month-name" }, MONTHS[m]));
-
-    var grid = h("div", { class: "grid", role: "grid", "aria-label": MONTHS[m] + " " + year });
-    DAYS.forEach(function (d, i) {
-      grid.appendChild(h("div", { class: "dow" + (i === 6 ? " sun" : ""), role: "columnheader" }, d));
+  function notesFor(p, m) {
+    var ul = h("ul", { class: "notes" });
+    p.notes[m].forEach(function (n) {
+      ul.appendChild(h("li", { class: n.color }, "<b>" + n.day + " " + MONTHS[m] + "</b><span>" + n.text + "</span>"));
     });
-
-    var first = (new Date(year, m, 1).getDay() + 6) % 7; // Monday = 0
-    var total = new Date(year, m + 1, 0).getDate();
-    var byDay = {};
-    (notes || []).forEach(function (n) { byDay[n.day] = n; });
-
-    for (var i = 0; i < first; i++) grid.appendChild(h("div", { class: "day empty", "aria-hidden": "true" }));
-    for (var d = 1; d <= total; d++) {
-      var col = (first + d - 1) % 7;
-      var note = byDay[d];
-      var cls = "day";
-      if (col === 6 || (note && note.color === "red")) cls += " red";
-      var mark = note && note.color === "red" ? '<span class="dot red" aria-hidden="true"></span>'
-        : note && note.color === "blue" ? '<span class="shield" aria-hidden="true"></span>' : "";
-      grid.appendChild(h("div", { class: cls, role: "gridcell", title: note ? note.text : null }, d + mark));
-    }
-    wrap.appendChild(grid);
-
-    if (notes && notes.length) {
-      var ul = h("ul", { class: "notes" });
-      notes.forEach(function (n) {
-        ul.appendChild(h("li", { class: n.color }, "<b>" + n.day + " " + MONTHS[m] + "</b><span>" + n.text + "</span>"));
-      });
-      wrap.appendChild(ul);
-    }
-    return wrap;
+    return ul;
   }
 
-  function notesList(p) {
-    var row = h("div", { class: "calendar-notes" });
-    p.months.forEach(function (m) {
-      var col = h("ul", { class: "notes" });
-      ((p.notes && p.notes[m]) || []).forEach(function (n) {
-        col.appendChild(h("li", { class: n.color }, "<b>" + n.day + " " + MONTHS[m] + "</b><span>" + n.text + "</span>"));
-      });
-      row.appendChild(col);
-    });
-    return row;
-  }
-
-  function calendarMedia(p, label, withSound) {
-    if (reduceMotion && p.poster) return img(p.poster, label);
-    var vid = h("video", { src: p.video, poster: p.poster, playsinline: "", muted: "", preload: "auto", "aria-label": label });
-    if (!withSound) vid.setAttribute("data-silent", "");
-    vid.muted = !soundOn || !withSound;
-    return vid;
+  function calendarMedia(p, label) {
+    return reduceMotion ? img(p.poster, label) : video(p.video, p.poster, label, false);
   }
 
   function periodView(p) {
     var f = document.createDocumentFragment();
 
     var hero = h("section", { class: "container block" });
-    if (p.visual) {
-      hero.appendChild(zoomable(p.visual.src, p.visual.alt, true));
-    } else {
-      hero.appendChild(h("div", { class: "rounded placeholder" },
-        "<p>Visual " + MONTHS[p.months[0]] + " &ndash; " + MONTHS[p.months[1]] + " " + C.year + "</p><span>Segera hadir</span>"));
-    }
+    hero.appendChild(zoomable(p.visual));
     f.appendChild(hero);
 
-    if (p.title) {
-      var band = reveal(h("section", { class: "band" }));
-      var bi = h("div", { class: "container band-inner" });
-      if (p.qr) bi.appendChild(img(p.qr, "Kode QR, scan di sini", "qr"));
-      bi.appendChild(h("div", { class: "band-text" }, "<h1>" + p.title + "</h1><p>" + p.body + "</p>"));
-      band.appendChild(bi);
-      f.appendChild(band);
-    }
+    var band = reveal(h("section", { class: "band" }));
+    var bi = h("div", { class: "container band-inner" });
+    bi.appendChild(img(p.qr, "Kode QR, scan di sini", "qr"));
+    bi.appendChild(h("div", { class: "band-text" }, "<h1>" + p.title + "</h1><p>" + p.body + "</p>"));
+    band.appendChild(bi);
+    f.appendChild(band);
 
     var cal = h("section", { class: "container calendar", "aria-label": "Kalender " + p.label });
     var labelText = "Kalender " + p.months.map(function (m) { return MONTHS[m]; }).join(" dan ") + " " + C.year;
-    if (p.video) {
-      // Desktop: the whole two-month video.
-      var media = reveal(h("div", { class: "calendar-video" }));
-      media.appendChild(calendarMedia(p, labelText, true));
-      cal.appendChild(media);
-      cal.appendChild(notesList(p));
+    // Desktop: the whole two-month video. Its notes are drawn in the video, so
+    // the text copy is only there for screen readers.
+    var media = reveal(h("div", { class: "calendar-video" }));
+    media.appendChild(calendarMedia(p, labelText));
+    cal.appendChild(media);
+    var row = h("div", { class: "calendar-notes" });
+    p.months.forEach(function (m) { row.appendChild(notesFor(p, m)); });
+    cal.appendChild(row);
 
-      // Small screens: the same video cropped to one month per pane, stacked,
-      // with that month's notes as text under it. Only the first pane has sound.
-      var split = h("div", { class: "calendar-split" });
-      p.months.forEach(function (m, i) {
-        var pane = reveal(h("div", { class: "pane pane-" + (i === 0 ? "left" : "right") }));
-        var crop = h("div", { class: "crop" });
-        crop.appendChild(calendarMedia(p, MONTHS[m] + " " + C.year, i === 0));
-        pane.appendChild(crop);
-        var ul = h("ul", { class: "notes" });
-        ((p.notes && p.notes[m]) || []).forEach(function (n) {
-          ul.appendChild(h("li", { class: n.color }, "<b>" + n.day + " " + MONTHS[m] + "</b><span>" + n.text + "</span>"));
-        });
-        pane.appendChild(ul);
-        split.appendChild(pane);
-      });
-      cal.appendChild(split);
-    } else {
-      var months = h("div", { class: "months" });
-      p.months.forEach(function (m, i) { months.appendChild(reveal(monthGrid(C.year, m, p.notes && p.notes[m]), i)); });
-      cal.appendChild(months);
-    }
+    // Small screens: the same video cropped to one month per pane, stacked,
+    // with that month's notes as readable text under it.
+    var split = h("div", { class: "calendar-split" });
+    p.months.forEach(function (m, i) {
+      var pane = reveal(h("div", { class: "pane pane-" + (i === 0 ? "left" : "right") }));
+      var crop = h("div", { class: "crop" });
+      crop.appendChild(calendarMedia(p, MONTHS[m] + " " + C.year));
+      pane.appendChild(crop);
+      pane.appendChild(notesFor(p, m));
+      split.appendChild(pane);
+    });
+    cal.appendChild(split);
     f.appendChild(cal);
 
     var seg = reveal(h("section", { class: "container segments" }));
-    seg.appendChild(h("h2", { class: "pill" }, C.segments.heading));
-    var ul = h("ul", { class: "checks" });
-    C.segments.items.forEach(function (s) { ul.appendChild(h("li", null, s)); });
+    seg.appendChild(h("h2", { class: "pill" }, p.benefits.heading));
+    // Four short items sit in two columns, as in the design; other lists in one.
+    var ul = h("ul", { class: "checks" + (p.id === "jan-feb" ? " two-col" : "") });
+    p.benefits.items.forEach(function (s) {
+      var sub = Array.isArray(s);
+      var li = h("li", null, sub ? s[0] : s);
+      if (sub) {
+        var inner = h("ul");
+        s[1].forEach(function (t) { inner.appendChild(h("li", null, t)); });
+        li.appendChild(inner);
+      }
+      ul.appendChild(li);
+    });
     seg.appendChild(ul);
+    if (p.benefits.footnote) seg.appendChild(h("p", { class: "footnote" }, p.benefits.footnote));
     f.appendChild(seg);
     return f;
   }
@@ -343,25 +321,20 @@
     if (observer) observer.disconnect();
     var vids = videos();
     if (!vids.length || !("IntersectionObserver" in window)) {
-      vids.forEach(function (v) { v.play().catch(function () {}); });
+      vids.forEach(function (v) { v.ratio = 1; v.play().catch(function () {}); });
       return;
     }
-    // Play the animation each time it scrolls into view; it stops on its last frame.
-    // Watch the video's box, not the video: on phones the video is cropped
-    // (.crop), so most of the element is never on screen.
+    // Play while in view. Watch the video's box, not the video: on phones the
+    // video is cropped (.crop), so most of the element is never on screen.
     observer = new IntersectionObserver(function (entries) {
       entries.forEach(function (e) {
         var v = e.target.querySelector("video");
-        if (e.isIntersecting && e.intersectionRatio >= 0.5) {
-          // Half visible: resume, or replay from the start if it already finished.
-          if (v.ended) v.currentTime = 0;
-          if (v.paused) v.play().catch(function () {});
-        } else if (!e.isIntersecting && !v.paused) {
-          // Fully off screen: pause where it is.
-          v.pause();
-        }
+        v.ratio = e.isIntersecting ? e.intersectionRatio : 0;
+        if (v.ratio >= 0.25) { if (v.paused) v.play().catch(function () {}); }
+        else if (!v.ratio && !v.paused) v.pause();
       });
-    }, { threshold: [0, 0.5] });
+      applySound();
+    }, { threshold: [0, 0.25, 0.5, 0.75, 1] });
     vids.forEach(function (v) { observer.observe(v.parentElement); });
   }
 
